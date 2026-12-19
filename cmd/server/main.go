@@ -72,6 +72,7 @@ func setupRoutes(app *fiber.App) {
 	api.Get("/facebook", handlers.FacebookDownload)
 	api.Get("/pinterest", handlers.PinterestDownload)
 	api.Get("/instagram", handlers.InstagramDownload)
+	api.Get("/reddit", handlers.RedditDownload)
 	api.Get("/pixiv", handlers.PixivDownload)
 	api.Get("/danbooru", handlers.DanbooruDownload)
 	api.Get("/zerochan", handlers.ZerochanDownload)
@@ -91,6 +92,7 @@ func isKnownPath(path string) bool {
 		"/api/v1/facebook",
 		"/api/v1/pinterest",
 		"/api/v1/instagram",
+		"/api/v1/reddit",
 		"/api/v1/pixiv",
 		"/api/v1/danbooru",
 		"/api/v1/zerochan",

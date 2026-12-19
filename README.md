@@ -167,6 +167,26 @@ GET /api/v1/pinterest?url={pinterest_url}
 curl "http://localhost:3005/api/v1/pinterest?url=https://www.pinterest.com/pin/123456/"
 ```
 
+#### Reddit
+
+```bash
+GET /api/v1/reddit?url={reddit_url}
+```
+
+Parameter `url` menerima:
+- URL post: `https://www.reddit.com/r/<sub>/comments/<id>/<slug>/`
+- Share link dari tombol Share: `https://www.reddit.com/r/<sub>/s/<code>`
+- Link pendek `https://redd.it/<id>`, URL `/gallery/<id>`, atau id post mentah (`1y9seij`)
+
+Response berisi `images` (single image / seluruh isi gallery) dan `videos` bila post berupa video `v.redd.it` (`url` fallback mp4, `hls`, `dash`).
+
+```bash
+# Example
+curl "http://localhost:3005/api/v1/reddit?url=https://www.reddit.com/r/Wuthering_Waves/comments/1y9seij/morning_lily_art_by_kyuu/"
+```
+
+**Catatan:** Reddit memblokir IP datacenter (403) untuk JSON resmi `reddit.com`, jadi tanpa proxy service ini mengambil metadata dari Arctic Shift API (arsip Reddit publik, fallback PullPush) dan gambar dari `i.redd.it` / `v.redd.it`. Kalau `PROXY_REDDIT` (atau `PROXY_GLOBAL`) di-set, JSON resmi Reddit dicoba lebih dulu.
+
 #### Generic (Any Image)
 
 ```bash

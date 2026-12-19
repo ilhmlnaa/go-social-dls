@@ -1,3 +1,8 @@
+// Go 1.25 menonaktifkan SHA-1 di signature_algorithms TLS secara default.
+// Pinterest (Fastly) menolak ClientHello dengan set algoritma tersebut
+// (403 Forbidden), jadi paksa perilaku Go 1.24 untuk binary ini.
+//go:debug tlssha1=1
+
 package main
 
 import (

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -31,7 +32,7 @@ func ResolvePinterestUrl(c *fiber.Ctx) error {
 	finalUrl, err := followRedirect(rawUrl)
 	if err != nil {
 		log.Printf("[Resolve] Failed to resolve URL: %v", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(models.NewErrorResponse(
+		return c.Status(fiber.StatusBadGateway).JSON(models.NewErrorResponse(
 			"Failed to resolve URL",
 			err,
 		))
@@ -61,12 +62,20 @@ func followRedirect(rawUrl string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	req.Header.Set("User-Agent", pinterestUserAgent)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
 
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
+
+	// Jangan anggap resolve sukses kalau Pinterest menolak (mis. 403).
+	if resp.StatusCode >= 400 {
+		return "", fmt.Errorf("pinterest upstream status %d", resp.StatusCode)
+	}
 
 	location := resp.Header.Get("Location")
 	if location == "" {

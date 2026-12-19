@@ -317,6 +317,17 @@ cat cookies/twitter.json | python3 -m json.tool
 
 **Solution:** Facebook requires valid cookies. Some URLs may not be accessible.
 
+### Pinterest: "Pinterest blocked the request (status 403)" / "Failed to fetch Pinterest page"
+
+**Cause:** Go 1.25 disables SHA-1 signature algorithms in the TLS ClientHello by
+default, and Pinterest's edge rejects that handshake with `403 Forbidden` — even
+from an IP where `curl` works fine. The fix is baked into the binary via
+`//go:debug tlssha1=1` in `cmd/server/main.go`; keep that directive when
+upgrading Go.
+
+If the 403 persists, the server's IP may be blocked: route Pinterest through a
+proxy with `PROXY_PINTEREST=http://user:pass@host:port` (or `PROXY_GLOBAL`).
+
 ### Port Already in Use
 
 ```bash
